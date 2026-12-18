@@ -2,7 +2,7 @@
   "id": "./",
   "name": "PAKISTAN FF GUILD",
   "short_name": "PK FF GUILD",
-  "description": "Official PAKISTAN FF GUILD app - Top 5 PK Free Fire guild. Members, war timings, join form. Works offline.",
+  "description": "Official PAKISTAN FF GUILD app - Top 5 PK Free Fire guild. Members, war timings, join form, guild chat. Works offline.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
@@ -38,6 +38,11 @@
   ],
   "shortcuts": [
     {
+      "name": "Guild Chat",
+      "short_name": "Chat",
+      "url": "./#chat"
+    },
+    {
       "name": "Join Guild",
       "short_name": "Join",
       "url": "./#contact"
@@ -59,5 +64,9 @@
       "url": "https://pakistanffguild.github.io/com/manifest.json"
     }
   ],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
 }
