@@ -1,5 +1,5 @@
 /* PAKISTAN FF GUILD - service worker (offline support). Bump V to force an update. */
-const V = "pff-v8";
+const V = "pff-v25";
 const CORE = ["./", "index.html", "chat.html", "manifest.json",
   "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
 const OPTIONAL = ["ahmad ff.jpg", "introvert ff.jpg", "hammad ff.jpg", "onefire ff.jpg"]
@@ -57,6 +57,21 @@ self.addEventListener("fetch", e => {
       u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") {
     e.respondWith(swr(e));
   }
+});
+
+/* push messages from the chat */
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data.json(); } catch (_) {}
+  e.waitUntil((async () => {
+    const list = await clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (list.some(c => c.visibilityState === "visible" && c.focused)) return;
+    const id = (d.data || {}).conversation_id;
+    await self.registration.showNotification(d.title || "PAKISTAN FF GUILD", {
+      body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag, renotify: !!d.tag,
+      data: { room: id ? "open=" + id : "" }
+    });
+  })());
 });
 
 /* chat message notifications: tapping one opens the chat inside the website */
