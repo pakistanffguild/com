@@ -548,6 +548,7 @@ body:has(.ov) .adm,body:has(.cmp) .adm,body:has(.admhero) .adm{display:none!impo
 .myqr .btnrow .mb{margin:0;min-width:0;padding:9px}
 .myqr .card>.sub:last-child{margin-top:6px!important;font-size:11px}
 </style>
+<style>.otpbox{display:flex;flex-direction:column;gap:10px}.otpbox input{text-align:center;font-size:22px;letter-spacing:.3em}</style>
 </head>
 <body>
 <div id="shell"><header id="top"></header><div id="cols"><nav id="side"></nav><section id="clist"></section><main id="app"></main><aside id="right"></aside></div><nav id="bnav"></nav><button id="fab" aria-label="New"></button></div>
@@ -2751,7 +2752,25 @@ function openApp(){okUser=me.id;document.body.classList.add('in');buildShell();l
   document.querySelectorAll('.adm').forEach(x=>x.remove());
   loadUids();clearInterval(badgeTimer);
   if(isBoss()){document.querySelectorAll('.adm').forEach(x=>x.remove());document.body.append(el('button',{class:'btn adm apb',onclick:()=>approvalsView('pending')},'🛡 Approvals'));badge();badgeTimer=setInterval(badge,20000);}}
+async function otpNeeded(){
+  const {data}=await sb.auth.getSession();if(!data.session)return false;
+  try{const p=JSON.parse(atob(data.session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    return !(p.amr||[]).some(a=>['otp','magiclink','recovery'].includes(a.method||a));}catch(e){return true;}}
+function otpScreen(){
+  if($app.querySelector('.otpbox[data-u="'+me.id+'"]'))return;
+  const email=me.email,code=el('input',{placeholder:'Email code',inputMode:'numeric',autocomplete:'one-time-code',maxLength:10}),note=el('div',{class:'msg-note'});
+  const send=async()=>{const k='ffg-otp-'+email,left=60-Math.floor((Date.now()-Number(sessionStorage.getItem(k)||0))/1000);
+    if(left>0){note.textContent='Code already sent. Wait '+left+' seconds to resend.';return;}
+    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+    if(error){note.textContent=error.message;return;}sessionStorage.setItem(k,Date.now());note.textContent='Code sent to '+email+'. Check Spam too.';};
+  const verify=async()=>{note.textContent='Checking…';const {error}=await sb.auth.verifyOtp({email,token:code.value.trim(),type:'email'});
+    if(error)note.textContent='Wrong or expired code';};
+  code.onkeydown=e=>{if(e.key==='Enter')verify();};
+  gateScreen(el('div',{class:'otpbox','data-u':me.id},el('p',{},'Enter the code we sent to your email.'),code,note,
+    el('button',{class:'btn',onclick:verify},'Verify'),el('button',{class:'link',onclick:send},'Resend code')));
+  send();}
 async function gateCheck(){
+  if(me&&await otpNeeded())return otpScreen();
   if(!me)return;coAdmin=false;if(isOwner())return openApp();
   coAdmin=(await sb.rpc('ffg_is_admin')).data===true;if(!me)return;if(coAdmin)return openApp();
   const retry=el('button',{class:'btn',onclick:gateCheck},'Check again');
