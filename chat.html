@@ -549,6 +549,7 @@ body:has(.ov) .adm,body:has(.cmp) .adm,body:has(.admhero) .adm{display:none!impo
 .myqr .card>.sub:last-child{margin-top:6px!important;font-size:11px}
 </style>
 <style>.otpbox{display:flex;flex-direction:column;gap:10px}.otpbox input{text-align:center;font-size:22px;letter-spacing:.3em}</style>
+<style>body:not(.in)::after{content:"v27";position:fixed;left:8px;bottom:6px;font-size:11px;color:#8a8a96;z-index:99}</style>
 </head>
 <body>
 <div id="shell"><header id="top"></header><div id="cols"><nav id="side"></nav><section id="clist"></section><main id="app"></main><aside id="right"></aside></div><nav id="bnav"></nav><button id="fab" aria-label="New"></button></div>
@@ -2870,6 +2871,7 @@ addEventListener('click',arm,true);
 addEventListener('popstate',()=>{if(okUser&&goBack())history.pushState({ffg:1},'');});
 setInterval(()=>{if(okUser&&!document.hidden)refreshListsSoon();},12000);
 /* ---------- BOOT ---------- */
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')Object.keys(sessionStorage).filter(k=>k.startsWith('ffg-otp-')).forEach(k=>sessionStorage.removeItem(k));});
 sb.auth.onAuthStateChange((ev,session)=>{
   if(session){const first=!me||me.id!==session.user.id;me=session.user;
     if(first||(ev==='SIGNED_IN'&&okUser!==me.id))setTimeout(gateCheck,0);}
