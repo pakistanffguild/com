@@ -549,8 +549,7 @@ body:has(.ov) .adm,body:has(.cmp) .adm,body:has(.admhero) .adm{display:none!impo
 .myqr .card>.sub:last-child{margin-top:6px!important;font-size:11px}
 </style>
 <style>.otpbox{display:flex;flex-direction:column;gap:10px}.otpbox input{text-align:center;font-size:22px;letter-spacing:.3em}</style>
-<style>body:not(.in)::after{content:"v28";position:fixed;left:8px;bottom:6px;font-size:11px;color:#8a8a96;z-index:99}</style>
-<style>.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;background:#fff;color:#1f1f1f;font-weight:700}.gbtn b{color:#4285f4;font-size:19px}</style>
+<style>body:not(.in)::after{content:"v29";position:fixed;left:8px;bottom:6px;font-size:11px;color:#8a8a96;z-index:99}</style>
 </head>
 <body>
 <div id="shell"><header id="top"></header><div id="cols"><nav id="side"></nav><section id="clist"></section><main id="app"></main><aside id="right"></aside></div><nav id="bnav"></nav><button id="fab" aria-label="New"></button></div>
@@ -614,7 +613,7 @@ function authView(){
     el('header',{},el('h1',{},el('span',{class:'logo'},'PAKISTAN '),'FF GUILD')),
     el('div',{class:'auth'},el('h2',{},mode==='login'?'Welcome back':'Create your account'),
       el('div',{class:'sub'},'One Nation • One Guild • One Family!'),
-      email,user,name,...gf,pass,agreeRow,note,go,googleBtn(),sw,mode==='login'?forgot:'',
+      email,user,name,...gf,pass,agreeRow,note,go,sw,mode==='login'?forgot:'',
       el('button',{class:'link',onclick:landingView},'← Back'),
       el('div',{class:'sub'},el('a',{href:'#terms'},'Terms'),' · ',el('a',{href:'#privacy'},'Privacy Policy'))));
 }
@@ -2771,11 +2770,6 @@ function otpScreen(){
   gateScreen(el('div',{class:'otpbox','data-u':me.id},el('p',{},'Enter the code we sent to your email.'),code,note,
     el('button',{class:'btn',onclick:verify},'Verify'),el('button',{class:'link',onclick:send},'Resend code')));
   send();}
-function googleBtn(){
-  return el('button',{class:'gbtn',onclick:async()=>{
-    const inFrame=window.parent!==window;
-    const {data,error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,skipBrowserRedirect:true,queryParams:{prompt:'select_account'}}});
-    if(error)return alert(error.message);(inFrame?window.top:window).location.href=data.url;}},el('b',{},'G'),' Continue with Google');}
 async function changeEmail(){
   const v=await askText('Enter your new email','',{});if(!v)return;
   const {error}=await sb.auth.updateUser({email:v.trim()},{emailRedirectTo:location.origin+location.pathname});
