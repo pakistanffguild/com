@@ -549,7 +549,8 @@ body:has(.ov) .adm,body:has(.cmp) .adm,body:has(.admhero) .adm{display:none!impo
 .myqr .card>.sub:last-child{margin-top:6px!important;font-size:11px}
 </style>
 <style>.otpbox{display:flex;flex-direction:column;gap:10px}.otpbox input{text-align:center;font-size:22px;letter-spacing:.3em}</style>
-<style>body:not(.in)::after{content:"v29";position:fixed;left:8px;bottom:6px;font-size:11px;color:#8a8a96;z-index:99}</style>
+<style>body:not(.in)::after{content:"v30";position:fixed;left:8px;bottom:6px;font-size:11px;color:#8a8a96;z-index:99}</style>
+<style>.svf{align-items:flex-start;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}.svf .vn{max-height:28vh;overflow:auto;text-align:left;line-height:1.6}</style>
 </head>
 <body>
 <div id="shell"><header id="top"></header><div id="cols"><nav id="side"></nav><section id="clist"></section><main id="app"></main><aside id="right"></aside></div><nav id="bnav"></nav><button id="fab" aria-label="New"></button></div>
@@ -1218,8 +1219,12 @@ function viewer(list){
       el('button',{onclick:e=>{e.stopPropagation();close();}},'✕')),body,
       own?el('div',{class:'svf'},el('span',{class:'vn'},'👁 '+(s.viewed_by||[]).length),
         el('button',{onclick:async e=>{e.stopPropagation();await sb.from('statuses').delete().eq('id',s.id);close();}},'🗑 Delete')):'');
-    if(!own)sb.rpc('mark_status_viewed',{sid:s.id});
-    else if((s.viewed_by||[]).length)sb.from('profiles').select('display_name').in('id',s.viewed_by).then(({data})=>{const sp=ov.querySelector('.vn');if(sp&&data)sp.textContent='👁 '+data.map(x=>x.display_name).join(', ');});
+    if(!own)sb.rpc('mark_status_viewed',{sid:s.id}).then(({error})=>{if(!error&&!(s.viewed_by||[]).includes(me.id))s.viewed_by=[...(s.viewed_by||[]),me.id];});
+    else sb.from('statuses').select('viewed_by').eq('id',s.id).maybeSingle().then(async({data:r})=>{
+      const ids=(r&&r.viewed_by||[]).filter(u=>u!==me.id),sp=ov.querySelector('.vn');if(!sp||list[i]!==s)return;
+      if(!ids.length){sp.textContent='👁 Seen by 0';return;}
+      const {data}=await sb.from('profiles').select('id,display_name').in('id',ids);if(list[i]!==s)return;
+      sp.replaceChildren(el('b',{},'👁 Seen by '+ids.length),...(data||[]).map(x=>el('div',{},x.display_name+(uids[x.id]?' · UID '+uids[x.id]:''))));});
   };
   ov.onclick=()=>{if(++i>=list.length)close();else show();};
   document.body.append(ov);show();
@@ -2770,10 +2775,6 @@ function otpScreen(){
   gateScreen(el('div',{class:'otpbox','data-u':me.id},el('p',{},'Enter the code we sent to your email.'),code,note,
     el('button',{class:'btn',onclick:verify},'Verify'),el('button',{class:'link',onclick:send},'Resend code')));
   send();}
-async function changeEmail(){
-  const v=await askText('Enter your new email','',{});if(!v)return;
-  const {error}=await sb.auth.updateUser({email:v.trim()},{emailRedirectTo:location.origin+location.pathname});
-  alert(error?error.message:'Check both your old and new email and tap the confirmation links.');}
 async function gateCheck(){
   if(me&&await otpNeeded())return otpScreen();
   if(!me)return;coAdmin=false;if(isOwner())return openApp();
@@ -2856,7 +2857,7 @@ function groupSettings(){const list=$app.querySelector('.list'),h=$app.querySele
     menuBox=el('div',{class:'smenu'},...SCATS.map(([k,t])=>el('button',{class:'scard',onclick:()=>showCat(k)},el('span',{class:'hex'},t.split(' ')[0]),
       el('span',{class:'stx'},el('b',{},t.slice(t.indexOf(' ')+1)),el('small',{},SUB[k])),el('i',{},'›'))));
   items.forEach(x=>{const t=x.textContent;if(x.classList.contains('sec'))c=SEC[t.trim()]||c;x.dataset.c=t.includes('Admin dashboard')?'m':t.includes('Install app')&&x.classList.contains('card')?'a':c;});
-  list.prepend(menuBox);{const sb2=el('div',{class:'card'},mbtn('📱 Devices, login history & password  ›',()=>securityView()));sb2.dataset.c='s';if(!isOwner())sb2.append(mbtn('✉️ Change email  ›',changeEmail));list.append(sb2);items.push(sb2);}list.classList.add('setl');
+  list.prepend(menuBox);{const sb2=el('div',{class:'card'},mbtn('📱 Devices, login history & password  ›',()=>securityView()));sb2.dataset.c='s';list.append(sb2);items.push(sb2);}list.classList.add('setl');
   h.append(el('div',{class:'hbrand'},el('img',{src:'icon-192.png',alt:''}),el('span',{},el('em',{},'PAKISTAN '),'FF GUILD')));
   items.filter(x=>x.dataset.c==='m').forEach(x=>x.classList.add('admcard'));
   const pc=items.find(x=>x.dataset.c==='e'&&x.classList.contains('card'));
